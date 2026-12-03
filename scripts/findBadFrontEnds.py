@@ -45,6 +45,20 @@ def main(args):
             if b in nenufar:
                 print("  ^^^ Possible NenuFAR front end ^^^")
                 
+    # Run the statistics across polaization and time
+    mean0_mA = data[:,0::2].mean(axis=0)
+    mean1_mA = data[:,1::2].mean(axis=0)
+    
+    # Find possible polarization swaps
+    swapped = np.where((mean0_mA > 200) & (mean1_mA > 200) & ((mean1_mA - mean0_mA) > 10))[0]
+    if swapped.size != 0:
+        print("Front ends with possible polarization swaps")
+        for s in swapped:
+            ant0 = ansig[2*s]
+            ant1 = ansig[2*s + 1]
+            print(f"  Stand {ant0.stand.id:3d} is possibly swapped with X at {mean0_mA[s]:5.1f} mA and Y at {mean1_mA[s]:5.1f} mA")
+        print(f"  ^^^ For reference: median values are X at {np.median(mean0_mA):5.1f} mA and Y at {np.median(mean1_mA):5.1f} mA ^^^")
+        
     if args.plot:
         # Generate the mean/stddev plot to show what's going on
         from matplotlib import pyplot as plt
@@ -63,6 +77,25 @@ def main(args):
         ax.set_title('Front End Current Analysis')
         ax.set_xlabel('Mean Current [mA]')
         ax.set_ylabel('Current Std. Dev. [mA]')
+        plt.draw()
+        
+        fig = plt.figure()
+        ax = fig.gca()
+        good = np.where((mean0_mA > 200) & (mean1_mA > 200))[0]
+        ax.scatter(mean0_mA[good], mean1_mA[good], marker='o', label='Good')
+        if swapped.size > 0:
+            ax.scatter(mean0_mA[swapped], mean1_mA[swapped], marker='o', label='Swapped')
+        xlim = ax.get_xlim()
+        ylim = ax.get_ylim()
+        ax.plot(xlim, [v+15 for v in xlim], linestyle='--', color='black')
+        ax.set_xlim(xlim)
+        ax.set_ylim(ylim)
+        ax.legend(loc=0)
+        ax.set_title('Front End Current Polarization Analysis')
+        ax.set_xlabel('Mean Current - X [mA]')
+        ax.set_ylabel('Mean Current - Y [mA]')
+        plt.draw()
+        
         plt.show()
 
 
