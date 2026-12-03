@@ -77,6 +77,25 @@ def main(args):
         ax.set_title('Front End Current Analysis')
         ax.set_xlabel('Mean Current [mA]')
         ax.set_ylabel('Current Std. Dev. [mA]')
+        plt.draw()
+        
+        fig = plt.figure()
+        ax = fig.gca()
+        good = np.where((mean0_mA > 200) & (mean1_mA > 200))[0]
+        ax.scatter(mean0_mA[good], mean1_mA[good], marker='o', label='Good')
+        if swapped.size > 0:
+            ax.scatter(mean0_mA[swapped], mean1_mA[swapped], marker='o', label='Swapped')
+        xlim = ax.get_xlim()
+        ylim = ax.get_ylim()
+        ax.plot(xlim, [v+15 for v in xlim], linestyle='--', color='black')
+        ax.set_xlim(xlim)
+        ax.set_ylim(ylim)
+        ax.legend(loc=0)
+        ax.set_title('Front End Current Polarization Analysis')
+        ax.set_xlabel('Mean Current - X [mA]')
+        ax.set_ylabel('Mean Current - Y [mA]')
+        plt.draw()
+        
         plt.show()
 
 
