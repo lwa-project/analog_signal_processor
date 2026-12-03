@@ -45,6 +45,20 @@ def main(args):
             if b in nenufar:
                 print("  ^^^ Possible NenuFAR front end ^^^")
                 
+    # Run the statistics across polaization and time
+    mean0_mA = data[:,0::2].mean(axis=0)
+    mean1_mA = data[:,1::2].mean(axis=0)
+    
+    # Find possible polarization swaps
+    swapped = np.where((mean0_mA > 200) & (mean1_mA > 200) & ((mean1_mA - mean0_mA) > 10))[0]
+    if swapped.size != 0:
+        print("Front ends with possible polarization swaps")
+        for s in swapped:
+            ant0 = ansig[2*s]
+            ant1 = ansig[2*s + 1]
+            print(f"  Stand {ant0.stand.id:3d} is possibly swapped with X at {mean0_mA[s]:5.1f} mA and Y at {mean1_mA[s]:5.1f} mA")
+        print(f"  ^^^ For reference: median values are X at {np.median(mean0_mA):5.1f} mA and Y at {np.median(mean1_mA):5.1f} mA ^^^")
+        
     if args.plot:
         # Generate the mean/stddev plot to show what's going on
         from matplotlib import pyplot as plt
